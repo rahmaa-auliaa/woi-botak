@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cek Ingatan</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      min-height: 100dvh; display: flex; align-items: center; justify-content: center;
+      background-color: #09090b; font-family: system-ui, -apple-system, sans-serif;
+      color: #f4f4f5; padding: 20px;
+    }
+    .box {
+      background: #121215; border: 1px solid #27272a; border-radius: 16px;
+      width: 100%; max-width: 380px; padding: 28px 22px;
+    }
+    .step { font-size: 12px; color: #71717a; font-weight: 600; margin-bottom: 8px; }
+    h1 { font-size: 19px; font-weight: 600; line-height: 1.4; margin-bottom: 20px; color: #ffffff; }
+    .options { display: flex; flex-direction: column; gap: 10px; }
+    button {
+      width: 100%; background: #18181b; color: #e4e4e7; border: 1px solid #27272a;
+      text-align: left; padding: 14px 16px; border-radius: 10px; font-size: 14px;
+      font-family: inherit; cursor: pointer; transition: all 0.15s ease;
+    }
+    button:active { transform: scale(0.98); background: #27272a; }
+    .sarkas {
+      margin-top: 16px; font-size: 13px; color: #f43f5e; min-height: 20px; line-height: 1.4;
+    }
+    .shake { animation: shake 0.3s ease-in-out; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); } 75% { transform: translateX(-4px); }
+    }
+    .final-msg { font-size: 14.5px; line-height: 1.6; color: #d4d4d8; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="box" id="quizBox">
+    <div class="step" id="stepText">1 / 5</div>
+    <h1 id="qText">Pertanyaan</h1>
+    <div class="options" id="optContainer"></div>
+    <div class="sarkas" id="sarkasText"></div>
+  </div>
+
+  <div class="box hidden" id="endBox">
+    <div class="step">Selesai</div>
+    <h1>Lulus juga akhirnya.</h1>
+    <p class="final-msg">rahma loh ya yang buat jangan main main, km bisa ga buat kaya gini ahhaha</p>
+  </div>
+
+  <script>
+    const kuis = [
+      {
+        tanya: "Warna favorit Rahma apa?",
+        opsi: ["Pink", "Abu", "Biru"],
+        benar: 1,
+        roast: [
+          "Salah. Warna favorit aja lupa, botak pentol.",
+          "Masih salah. Coba pake otaknya dikit.",
+          "Yakin nggak tau? Tebak terus sampe bener."
+        ]
+      },
+      {
+        tanya: "Minuman yang paling Rahma suka?",
+        opsi: ["Le Minerale", "Vit", "Aqua"],
+        benar: 2,
+        roast: [
+          "Bukan itu. Kelihatan nggak pernah merhatiin.",
+          "Salah lagi. Air putih doang padahal."
+        ]
+      },
+      {
+        tanya: "Hal yang paling Rahma suka?",
+        opsi: ["Main game", "Dengerin musik", "Nonton Windah Basudara"],
+        benar: 1,
+        roast: [
+          "Itu mah kamu kali. Salah.",
+          "Meleset. Pikir lagi kebiasaan Rahma apa."
+        ]
+      },
+      {
+        tanya: "Hal yang paling Rahma nggak suka?",
+        opsi: ["Ditinggal main", "Ditelpon kalo bosen doang", "Dibales chat lama"],
+        benar: 2,
+        roast: [
+          "Nyebelin sih, tapi bukan itu yang paling bikin kesel.",
+          "Salah. Coba inget-inget kelakuanmu sendiri."
+        ]
+      },
+      {
+        tanya: "Berapa lama Rahma tahan nggak marah sama botak pentol?",
+        opsi: ["1 minggu", "2 minggu", "3 jam", "5 menit"],
+        benar: 2,
+        roast: [
+          "Kejauhan. Sabar Rahma ada batasnya.",
+          "Nggak selama itu woi, sadar diri dikit.",
+          "Ya nggak secepet itu juga, dikira mie instan."
+        ]
+      }
+    ];
+
+    let index = 0;
+    let salahCount = 0;
+
+    function render() {
+      const q = kuis[index];
+      document.getElementById('stepText').innerText = `${index + 1} / ${kuis.length}`;
+      document.getElementById('qText').innerText = q.tanya;
+      document.getElementById('sarkasText').innerText = "";
+      salahCount = 0;
+
+      const container = document.getElementById('optContainer');
+      container.innerHTML = "";
+
+      q.opsi.forEach((teks, i) => {
+        const btn = document.createElement('button');
+        btn.innerText = teks;
+        btn.onclick = () => jawab(i);
+        container.appendChild(btn);
+      });
+    }
+
+    function jawab(pilihan) {
+      const q = kuis[index];
+      const box = document.getElementById('quizBox');
+      const sarkas = document.getElementById('sarkasText');
+
+      if (pilihan === q.benar) {
+        index++;
+        if (index < kuis.length) {
+          render();
+        } else {
+          document.getElementById('quizBox').classList.add('hidden');
+          document.getElementById('endBox').classList.remove('hidden');
+        }
+      } else {
+        sarkas.innerText = q.roast[salahCount % q.roast.length];
+        salahCount++;
+        box.classList.remove('shake');
+        void box.offsetWidth;
+        box.classList.add('shake');
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
